@@ -1,0 +1,40 @@
+Sub ExtractAverageFromFiles()
+    Dim folderPath As String
+    Dim fileName As String
+    Dim wb As Workbook
+    Dim ws As Worksheet
+    Dim lastRow As Long
+    Dim sum As Double
+    Dim count As Long
+    Dim avg As Double
+
+    folderPath = "C:\データ\"
+    fileName = Dir(folderPath & "Disk_space_oracledbinstance_monthlylist_*.xlsx")
+
+    Do While fileName <> ""
+        Set wb = Workbooks.Open(folderPath & fileName)
+        Set ws = wb.Sheets(1) ' 必要に応じてシート名を指定
+
+        lastRow = ws.Cells(ws.Rows.Count, "H").End(xlUp).Row
+
+        sum = 0
+        count = 0
+        Dim i As Long
+        For i = 6 To lastRow
+            If IsNumeric(ws.Cells(i, "H").Value) Then
+                sum = sum + ws.Cells(i, "H").Value
+                count = count + 1
+            End If
+        Next i
+
+        If count > 0 Then
+            avg = sum / count
+            Debug.Print "ファイル: " & fileName & " の平均値: " & avg
+        Else
+            Debug.Print "ファイル: " & fileName & " に有効なデータがありません"
+        End If
+
+        wb.Close False
+        fileName = Dir()
+    Loop
+End Sub
